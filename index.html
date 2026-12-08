@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eastern University - Smart Transport Portal</title>
+    <style>
+        :root {
+            --primary: #0f3d68;
+            --primary-light: #1d5b96;
+            --accent: #0ea5e9;
+            --success: #10b981;
+            --success-dark: #059669;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e0eaf5 0%, #f4f7fa 100%);
+            margin: 0;
+            padding: 16px;
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        .app-wrapper {
+            max-width: 560px;
+            margin: 10px auto 40px auto;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 12px 32px rgba(15, 61, 104, 0.12);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 24px 20px 20px 20px;
+            text-align: center;
+        }
+
+        .header h1 { margin: 0; font-size: 22px; font-weight: 700; }
+        .header p { margin: 4px 0 12px 0; font-size: 13px; opacity: 0.9; }
+
+        .date-pill {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.18);
+            padding: 5px 14px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .content-body { padding: 20px 22px 28px 22px; }
+
+        /* Pure CSS Radio Tabs (Works even if JS fails) */
+        .hidden-radio { display: none; }
+
+        .tabs {
+            display: flex;
+            background: #f1f5f9;
+            padding: 5px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+        }
+
+        .tab-label {
+            flex: 1;
+            padding: 11px 12px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+            text-align: center;
+            color: var(--text-muted);
+            user-select: none;
+            transition: 0.2s;
+        }
+
+        #tab-student-radio:checked ~ .tabs label[for="tab-student-radio"],
+        #tab-admin-radio:checked ~ .tabs label[for="tab-admin-radio"] {
+            background: var(--card-bg);
+            color: var(--primary);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .section { display: none; }
+        #tab-student-radio:checked ~ #student-section { display: block; }
+        #tab-admin-radio:checked ~ #admin-section { display: block; }
+
+        /* Sub-tabs for Login / Create Account */
+        .auth-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px;
+        }
+
+        .auth-switch {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 18px;
+            border-bottom: 1.5px solid var(--border);
+            padding-bottom: 12px;
+        }
+
+        .sub-tab-label {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 700;
+            text-align: center;
+            cursor: pointer;
+            background: #e2e8f0;
+            color: #475569;
+            user-select: none;
+        }
+
+        #auth-login-radio:checked ~ .auth-switch label[for="auth-login-radio"],
+        #auth-reg-radio:checked ~ .auth-switch label[for="auth-reg-radio"] {
+            background: var(--primary);
+            color: white;
+        }
+
+        .sub-view { display: none; }
+        #auth-login-radio:checked ~ #loginView { display: block; }
+        #auth-reg-radio:checked ~ #registerView { display: block; }
+
+        .btn-google {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: #ffffff;
+            color: #1e293b;
+            border: 1.5px solid #cbd5e1;
+            padding: 12px;
+            border-radius: 11px;
+            font-size: 14.5px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .btn-google:hover { background: #f1f5f9; }
+
+        .verified-chip {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            padding: 9px 12px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        .user-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 11px 14px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            font-size: 13.5px;
+            color: #1e40af;
+        }
+
+        .btn-logout {
+            background: #ffffff;
+            border: 1px solid #93c5fd;
+            color: #1d4ed8;
+            padding: 5px 11px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .form-group { margin-bottom: 15px; }
+        .field-label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 13.5px; color: #334155; }
+
+        .pass-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .pass-wrapper input { padding-right: 65px; }
+
+        .toggle-pass {
+            position: absolute;
+            right: 8px;
+            background: #e2e8f0;
+            border: none;
+            color: #334155;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 11px;
+            font-size: 14.5px;
+            color: var(--text-main);
+            background-color: #ffffff;
+            outline: none;
+        }
+
+        input:focus, select:focus { border-color: var(--accent); }
+        input[readonly] { background-color: #e2e8f0; color: #334155; font-weight: 700; }
+
+        .route-preview {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 11px;
+            padding: 12px 14px;
+            margin-top: 8px;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #0369a1;
+        }
+
+        .route-preview strong {
+            display: block;
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #0284c7;
+            margin-bottom: 3px;
+        }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        .btn-submit {
+            width: 100%;
+            padding: 13px;
+            margin-top: 6px;
+            background: linear-gradient(135deg, var(--success) 0%, var(--success-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            margin-top: 6px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 11px;
+            font-size: 14.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .alert {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 11px;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            font-size: 14px;
+            display: none;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .stat-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 16px;
+            border-radius: 14px;
+            margin-top: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-title { font-weight: 700; font-size: 15px; }
+        .stat-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+        .count-badge {
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 15px;
+            font-weight: 700;
+            background: #e0f2fe;
+            color: #0369a1;
+            min-width: 110px;
+            text-align: center;
+        }
+
+        .divider { border: 0; border-top: 1.5px dashed var(--border); margin: 26px 0; }
+
+        .summary-table-wrap {
+            overflow-x: auto;
+            margin-top: 12px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+        th { background: #f1f5f9; padding: 10px 12px; font-weight: 700; color: #334155; border-bottom: 1px solid var(--border); }
+        td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; }
+        .pill-num { display: inline-block; background: #eff6ff; color: #1d4ed8; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
+
+        .route-manage-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            border-radius: 10px;
+            margin-top: 8px;
+            font-size: 13px;
+        }
+
+        .btn-del {
+            background: #fee2e2;
+            color: #dc2626;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        @media (max-width: 480px) {
+            .grid-2 { grid-template-columns: 1fr; gap: 0; }
+            .content-body { padding: 18px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-wrapper">
+    <div class="header">
+        <h1>🚌 Eastern University</h1>
+        <p>Student Transport & Seat Demand Portal</p>
+        <div class="date-pill" id="todayDate">📅 Today's Schedule</div>
+    </div>
+
+    <div class="content-body">
+        <!-- PURE CSS MAIN TABS -->
+        <input type="radio" name="main-tab" id="tab-student-radio" class="hidden-radio" checked>
+        <input type="radio" name="main-tab" id="tab-admin-radio" class="hidden-radio">
+
+        <div class="tabs">
+            <label for="tab-student-radio" class="tab-label">Student Portal</label>
+            <label for="tab-admin-radio" class="tab-label" id="adminTabLabel">Authority Panel 🔒</label>
+        </div>
+
+        <!-- STUDENT SECTION -->
+        <div id="student-section" class="section">
+            
+            <!-- AUTHENTICATION VIEW -->
+            <div id="authContainer" class="auth-box">
+                <input type="radio" name="auth-tab" id="auth-login-radio" class="hidden-radio" checked>
+                <input type="radio" name="auth-tab" id="auth-reg-radio" class="hidden-radio">
+
+                <div class="auth-switch">
+                    <label for="auth-login-radio" class="sub-tab-label">Student Login</label>
+                    <label for="auth-reg-radio" class="sub-tab-label">Create Account</label>
+                </div>
+
+                <!-- LOGIN FORM -->
+                <div id="loginView" class="sub-view">
+                    <div class="form-group">
+                        <span class="field-label">Student ID (9 Digits)</span>
+                        <input type="text" id="loginSid" maxlength="9" placeholder="e.g., 282800006">
+                    </div>
+                    <div class="form-group">
+                        <span class="field-label">Password</span>
+                        <div class="pass-wrapper">
+                            <input type="password" id="loginPass" placeholder="Enter your password">
+                            <button type="button" class="toggle-pass" onclick="togglePass('loginPass', this)">Show</button>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-primary" id="loginBtn" onclick="handleLogin()">Login to Portal</button>
+                    <p style="font-size: 12px; color: #64748b; text-align: center; margin-top: 12px;">
+                        New here? Tap <strong>Create Account</strong> above to verify with Google first.
+                    </p>
+                </div>
+
+                <!-- REGISTRATION FORM -->
+                <div id="registerView" class="sub-view">
+                    <div id="googleVerifyStep">
+                        <p style="font-size: 13px; color: #475569; margin-top: 0; text-align: center;">
+                            Step 1: Verify with your Gmail first so each student can create only 1 authentic account.
+                        </p>
+                        <button type="button" class="btn-google" onclick="handleGoogleVerify()">
+                            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="18" alt="G">
+                            Verify with Google
+                        </button>
+                    </div>
+
+                    <div id="signupDetailsStep" style="display: none;">
+                        <div class="verified-chip">✅ Google Verified: <span id="verifiedGoogleEmail"></span></div>
+                        <div class="form-group">
+                            <span class="field-label">Set Your Student ID (9 Digits)</span>
+                            <input type="text" id="regSid" maxlength="9" placeholder="e.g., 282800006">
+                        </div>
+                        <div class="form-group">
+                            <span class="field-label">Create a Password (Min 4 characters)</span>
+                            <div class="pass-wrapper">
+                                <input type="password" id="regPass" placeholder="Choose a password for future login">
+                                <button type="button" class="toggle-pass" onclick="togglePass('regPass', this)">Show</button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-submit" id="registerBtn" onclick="handleRegister()">Complete Registration</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ATTENDANCE PORTAL -->
+            <div id="attendanceForm" style="display: none;">
+                <div class="user-bar">
+                    <span>🎓 Logged in as: <strong id="loggedInSidDisplay"></strong></span>
+                    <button type="button" class="btn-logout" onclick="handleLogout()">Sign Out</button>
+                </div>
+
+                <div class="form-group">
+                    <span class="field-label">Student ID (Locked to your account)</span>
+                    <input type="text" id="studentId" readonly>
+                </div>
+
+                <div class="form-group">
+                    <span class="field-label">Select Your Bus Route</span>
+                    <select id="route" onchange="updateRoutePreview()"></select>
+                    <div class="route-preview">
+                        <strong>📍 Route Stoppages:</strong>
+                        <span id="routePreviewText">Select a route to view stoppages</span>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <span class="field-label">🌅 Tomorrow Morning</span>
+                        <select id="morningTrip">
+                            <option value="Yes">Yes, going to campus</option>
+                            <option value="No">No morning class</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <span class="field-label">🏠 Return Bus Slot</span>
+                        <select id="returnSlot">
+                            <option value="1:50 PM">1:50 PM Bus</option>
+                            <option value="4:10 PM">4:10 PM Bus</option>
+                            <option value="None">Not returning by bus</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-submit" id="submitBtn" onclick="handleAttendance()">Confirm My Seat</button>
+                <div id="msg" class="alert">✅ Seat preference saved! You can update it anytime today.</div>
+            </div>
+        </div>
+
+        <!-- AUTHORITY DASHBOARD SECTION -->
+        <div id="admin-section" class="section">
+            <div id="adminLockBox" class="auth-box">
+                <div style="text-align: center; margin-bottom: 14px;">
+                    <div style="font-size: 28px;">🔐</div>
+                    <strong style="font-size: 16px; color: var(--primary);">Authority Verification</strong>
+                    <p style="font-size: 12.5px; color: var(--text-muted); margin: 4px 0 0 0;">Enter admin password to view live student counts.</p>
+                </div>
+                <div class="form-group">
+                    <span class="field-label">Authority Password</span>
+                    <div class="pass-wrapper">
+                        <input type="password" id="adminPassInput" placeholder="Enter admin password">
+                        <button type="button" class="toggle-pass" onclick="togglePass('adminPassInput', this)">Show</button>
+                    </div>
+                </div>
+                <button type="button" class="btn-primary" onclick="handleAdminUnlock()">Unlock Dashboard</button>
+            </div>
+
+            <div id="adminDashboardContent" style="display: none;">
+                <div class="form-group">
+                    <span class="field-label">Inspect Specific Route Demand</span>
+                    <select id="adminRouteFilter" onchange="updateDashboard()"></select>
+                </div>
+
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-title">🌅 Tomorrow Morning</div>
+                        <div class="stat-sub">Students coming to Permanent Campus</div>
+                    </div>
+                    <span class="count-badge"><span id="morningCount">0</span> Students</span>
+                </div>
+
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-title">☀️ Return Slot: 1:50 PM</div>
+                        <div class="stat-sub">Students leaving after 1st shift</div>
+                    </div>
+                    <span class="count-badge"><span id="slot1Count">0</span> Students</span>
+                </div>
+
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-title">🌇 Return Slot: 4:10 PM</div>
+                        <div class="stat-sub">Students leaving after 2nd shift</div>
+                    </div>
+                    <span class="count-badge"><span id="slot2Count">0</span> Students</span>
+                </div>
+
+                <hr class="divider">
+
+                <h3 style="margin: 0 0 6px 0; color: var(--primary); font-size: 16px;">📊 All Routes Live Summary</h3>
+                <div class="summary-table-wrap
