@@ -393,10 +393,10 @@
                         <span class="field-label">Password</span>
                         <div class="pass-wrapper">
                             <input type="password" id="loginPass" placeholder="Enter your password">
-                            <button type="button" class="toggle-pass" onclick="togglePass('loginPass', this)">Show</button>
+                            <button type="button" class="toggle-pass" onclick="window.togglePass('loginPass', this)">Show</button>
                         </div>
                     </div>
-                    <button type="button" class="btn-primary" id="loginBtn" onclick="handleLogin()">Login to Portal</button>
+                    <button type="button" class="btn-primary" id="loginBtn" onclick="window.handleLogin()">Login to Portal</button>
                     <p style="font-size: 12px; color: #64748b; text-align: center; margin-top: 12px;">
                         New here? Tap <strong>Create Account</strong> above to verify with Google first.
                     </p>
@@ -408,7 +408,7 @@
                         <p style="font-size: 13px; color: #475569; margin-top: 0; text-align: center;">
                             Step 1: Verify with your Gmail first so each student can create only 1 authentic account.
                         </p>
-                        <button type="button" class="btn-google" onclick="handleGoogleVerify()">
+                        <button type="button" class="btn-google" onclick="window.handleGoogleVerify()">
                             <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="18" alt="G">
                             Verify with Google
                         </button>
@@ -424,10 +424,10 @@
                             <span class="field-label">Create a Password (Min 4 characters)</span>
                             <div class="pass-wrapper">
                                 <input type="password" id="regPass" placeholder="Choose a password for future login">
-                                <button type="button" class="toggle-pass" onclick="togglePass('regPass', this)">Show</button>
+                                <button type="button" class="toggle-pass" onclick="window.togglePass('regPass', this)">Show</button>
                             </div>
                         </div>
-                        <button type="button" class="btn-submit" id="registerBtn" onclick="handleRegister()">Complete Registration</button>
+                        <button type="button" class="btn-submit" id="registerBtn" onclick="window.handleRegister()">Complete Registration</button>
                     </div>
                 </div>
             </div>
@@ -436,7 +436,7 @@
             <div id="attendanceForm" style="display: none;">
                 <div class="user-bar">
                     <span>🎓 Logged in as: <strong id="loggedInSidDisplay"></strong></span>
-                    <button type="button" class="btn-logout" onclick="handleLogout()">Sign Out</button>
+                    <button type="button" class="btn-logout" onclick="window.handleLogout()">Sign Out</button>
                 </div>
 
                 <div class="form-group">
@@ -446,7 +446,7 @@
 
                 <div class="form-group">
                     <span class="field-label">Select Your Bus Route</span>
-                    <select id="route" onchange="updateRoutePreview()"></select>
+                    <select id="route" onchange="window.updateRoutePreview()"></select>
                     <div class="route-preview">
                         <strong>📍 Route Stoppages:</strong>
                         <span id="routePreviewText">Select a route to view stoppages</span>
@@ -465,3 +465,515 @@
                     <div class="form-group">
                         <span class="field-label">🏠 Return Bus Slot</span>
                         <select id="returnSlot">
+                            <option value="1:50 PM">1:50 PM Bus</option>
+                            <option value="4:10 PM">4:10 PM Bus</option>
+                            <option value="None">Not returning by bus</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-submit" id="submitBtn" onclick="window.handleAttendance()">Confirm My Seat</button>
+                <div id="msg" class="alert">✅ Seat preference saved! You can update it anytime today.</div>
+            </div>
+        </div>
+
+        <!-- AUTHORITY DASHBOARD SECTION -->
+        <div id="admin-section" class="section">
+            <div id="adminLockBox" class="auth-box">
+                <div style="text-align: center; margin-bottom: 14px;">
+                    <div style="font-size: 28px;">🔐</div>
+                    <strong style="font-size: 16px; color: var(--primary);">Authority Verification</strong>
+                    <p style="font-size: 12.5px; color: var(--text-muted); margin: 4px 0 0 0;">Enter admin password to view live student counts.</p>
+                </div>
+                <div class="form-group">
+                    <span class="field-label">Authority Password</span>
+                    <div class="pass-wrapper">
+                        <input type="password" id="adminPassInput" placeholder="Enter admin password">
+                        <button type="button" class="toggle-pass" onclick="window.togglePass('adminPassInput', this)">Show</button>
+                    </div>
+                </div>
+                <button type="button" class="btn-primary" onclick="window.handleAdminUnlock()">Unlock Dashboard</button>
+            </div>
+
+            <div id="adminDashboardContent" style="display: none;">
+                <div class="form-group">
+                    <span class="field-label">Inspect Specific Route Demand</span>
+                    <select id="adminRouteFilter" onchange="window.updateDashboard()"></select>
+                </div>
+
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-title">🌅 Tomorrow Morning</div>
+                        <div class="stat-sub">Students coming to Permanent Campus</div>
+                    </div>
+                    <span class="count-badge"><span id="morningCount">0</span> Students</span>
+                </div>
+
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-title">☀️ Return Slot: 1:50 PM</div>
+                        <div class="stat-sub">Students leaving after 1st shift</div>
+                    </div>
+                    <span class="count-badge"><span id="slot1Count">0</span> Students</span>
+                </div>
+
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-title">🌇 Return Slot: 4:10 PM</div>
+                        <div class="stat-sub">Students leaving after 2nd shift</div>
+                    </div>
+                    <span class="count-badge"><span id="slot2Count">0</span> Students</span>
+                </div>
+
+                <hr class="divider">
+
+                <h3 style="margin: 0 0 6px 0; color: var(--primary); font-size: 16px;">📊 All Routes Live Summary</h3>
+                <div class="summary-table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Route</th>
+                                <th>Morning</th>
+                                <th>1:50 PM</th>
+                                <th>4:10 PM</th>
+                            </tr>
+                        </thead>
+                        <tbody id="allRoutesSummaryBody"></tbody>
+                    </table>
+                </div>
+
+                <hr class="divider">
+
+                <h3 style="margin: 0 0 10px 0; color: var(--primary); font-size: 16px;">⚙️ Add / Manage Extra Routes</h3>
+                <div class="form-group">
+                    <span class="field-label">Route Number</span>
+                    <input type="text" id="newRouteNo" placeholder="e.g., Route-9">
+                </div>
+                <div class="form-group">
+                    <span class="field-label">Stoppage Details</span>
+                    <input type="text" id="newRouteStops" placeholder="e.g., Savar - Nabinagar - Permanent Campus">
+                </div>
+                <button type="button" class="btn-primary" id="addRouteBtn" onclick="window.handleAddRoute()">+ Add New Route</button>
+                <div id="customRouteList" style="margin-top: 14px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Firebase Compat SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+<script>
+    var ADMIN_PASS = "EU@007";
+    var SESSION_KEY = "eu_bus_active_sid";
+
+    var DEFAULT_ROUTES = [
+        { id: "Route-1", routeNo: "Route-1", stops: "Dhanmondi Campus - Kalabagan - Dhanmondi 32 - Dhanmondi 27 - Asadgate - College Gate - Shyamoli - Technical - Mazar Road - Birulia - Permanent Campus" },
+        { id: "Route-2", routeNo: "Route-2", stops: "Dhanmondi Campus - BDR Gate - Jigatola - Bangladesh Eye Hospital - Mohammadpur Bus Stand - Nurjahan Road - Shiya Masjid - Japan Garden City - Shyamoli - Technical - Mazar Road - Birulia - Permanent Campus" },
+        { id: "Route-3", routeNo: "Route-3", stops: "Nagar Bhabon - Chankarpul - BUET Bazar - Azimpur - New Market - Dhanmondi Campus - Kalabagan - Dhanmondi 32 - Dhanmondi 27 - Asadgate - College Gate - Shyamoli - Technical - Mazar Road - Birulia - Permanent Campus" },
+        { id: "Route-4", routeNo: "Route-4", stops: "Kamalapur TT Para - Basabo - Malibag - Rampura - Badda - Basundhara - Kuril - Khilkhet - Airport - Uttara - House Building - Zomzom Tower - Diabari Bridge - Pancha Boti Bus Stand - Birulia - Permanent Campus" },
+        { id: "Route-4/A", routeNo: "Route-4/A", stops: "Jatrabari - Saidabad Bridge - Dhalpur - Mugda - Kamalapur TT Para - Malibag (Abul Hotel) - Rampura - Badda - Basundhara - Kuril - Khilkhet - Airport - Uttara - House Building - Zomzom Tower - Diabari Bridge - Pancha Boti Bus Stand - Birulia - Permanent Campus" },
+        { id: "Route-4/C", routeNo: "Route-4/C", stops: "Khilkhet - Airport - Azampur - House Building - Zomzom Tower - Panchabati Bus Stand - Birulia - EU Campus" },
+        { id: "Route-5/A", routeNo: "Route-5/A", stops: "Chittagong Road - Signboard - Sonirakhra - Jatrabari - Saidabad - Joy Kali Mondir - GPO - Doyel Chattor - Shahbag - Farmgate - Asadgate - College Gate - Shyamoli - Technical - Mazar Road - Birulia - Permanent Campus" },
+        { id: "Route-5/B", routeNo: "Route-5/B", stops: "Chashara - Signboard - Sonirakhra - Jatrabari - Saidabad - Joy Kali Mondir - GPO - Kakrail - Shahbag - Farmgate - Asadgate - College Gate - Shyamoli - Technical - Mazar Road - Birulia - Permanent Campus" },
+        { id: "Route-5/C", routeNo: "Route-5/C", stops: "Jatrabari - Saidabad - Joy Kali Mondir - GPO - Doyel Chattor - Shahbag - Farmgate - Asadgate - College Gate - Shyamoli - Technical - Mazar Road - Birulia - Permanent Campus" },
+        { id: "Route-6/A", routeNo: "Route-6/A", stops: "College Gate - Tongi Bazar - Abdullahpur Busstand - House Building More - Zomzom Tower, Uttara - Diabari Bridge - Pancha Boti Bus Stand - Birulia - Permanent Campus" },
+        { id: "Route-6/B", routeNo: "Route-6/B", stops: "DUET - College Gate - Station Road - Abdullahpur - Kamarpara - Dhourmore - Ashulia Bazar - Charabag - Permanent Campus" },
+        { id: "Route-6/C", routeNo: "Route-6/C", stops: "Gazipur Chowrasta - College Gate - Station Road - Abdullahpur - Kamarpara - Dhourmore - Ashulia Bazar - Charabag - Permanent Campus" },
+        { id: "Route-6/D", routeNo: "Route-6/D", stops: "Gazipur Chowrasta - College Gate - Station Road - Kamarpara - Dhourmore - Ashulia Bazar - Charabag - Permanent Campus" },
+        { id: "Route-7/A", routeNo: "Route-7/A", stops: "DEPZ - Baipail - Jahangir Nagar University - Radio Colony - CNB - Charabag More - Permanent Campus" },
+        { id: "Route-7/B", routeNo: "Route-7/B", stops: "Chandra - Baipail - Jahangir Nagar University - Radio Colony - CNB - Charabag More - Permanent Campus" },
+        { id: "Route-7/C", routeNo: "Route-7/C", stops: "Hemayetpur - Savar - Radio Colony - CMB - Charabag More - EU Campus" },
+        { id: "Route-7D", routeNo: "Route-7D", stops: "Gorai - Kaliakair - Chandra - Baipail - Jahangir Nagar University - Radio Colony - CNB - Charabag More - Permanent Campus" },
+        { id: "Route-8/A", routeNo: "Route-8/A", stops: "Mirpur 14 - Mirpur 13 - Mirpur 10 - Mirpur 2 - Sony Cinema More - Mirpur 1 - Saha Ali Mazar - Diabari More - Birulia - Permanent Campus" },
+        { id: "Route-8/B", routeNo: "Route-8/B", stops: "Mirpur 12 - Mirpur 2 - Sony Cinema More - Mirpur 1 - Saha Ali Mazar - Diabari More - Birulia - Permanent Campus" },
+        { id: "Route-8", routeNo: "Route-8", stops: "Mirpur 12 - Mirpur 10 - Mirpur 13 - Mirpur 2 - Sony Cinema More - Mirpur 1 - Saha Ali Mazar - Diabari More - Birulia - Permanent Campus" }
+    ];
+
+    var allRoutes = DEFAULT_ROUTES.slice();
+    var liveRecords = [];
+    var verifiedGoogleUser = null;
+    var activeStudentSid = localStorage.getItem(SESSION_KEY) || null;
+    var lastSubmitTime = 0;
+    var db = null;
+    var auth = null;
+    var provider = null;
+
+    var now = new Date();
+    var todayStr = now.toISOString().split("T")[0];
+    document.getElementById("todayDate").innerText = "📅 " + now.toLocaleDateString("en-US", { weekday: "short", year: "numeric", month: "short", day: "numeric" });
+
+    window.togglePass = function(inputId, btn) {
+        var input = document.getElementById(inputId);
+        if (input.type === "password") {
+            input.type = "text";
+            btn.innerText = "Hide";
+        } else {
+            input.type = "password";
+            btn.innerText = "Show";
+        }
+    };
+
+    window.handleAdminUnlock = function() {
+        var entered = document.getElementById("adminPassInput").value.trim();
+        if (entered === ADMIN_PASS) {
+            document.getElementById("adminLockBox").style.display = "none";
+            document.getElementById("adminDashboardContent").style.display = "block";
+            document.getElementById("adminTabLabel").innerText = "Authority Panel 🔓";
+            window.updateDashboard();
+        } else {
+            alert("❌ Incorrect Password!");
+        }
+    };
+
+    window.updateRoutePreview = function() {
+        var selectedId = document.getElementById("route").value;
+        var found = allRoutes.find(function(r) { return r.id === selectedId; });
+        if (found) {
+            document.getElementById("routePreviewText").innerText = found.routeNo + ": " + found.stops;
+        }
+    };
+
+    window.renderRoutes = function() {
+        var studentSelect = document.getElementById("route");
+        var adminSelect = document.getElementById("adminRouteFilter");
+        var customContainer = document.getElementById("customRouteList");
+
+        var prevStudentVal = studentSelect.value;
+        var prevAdminVal = adminSelect.value;
+
+        studentSelect.innerHTML = "";
+        adminSelect.innerHTML = "";
+        customContainer.innerHTML = "";
+
+        allRoutes.forEach(function(r) {
+            var shortStops = r.stops.length > 48 ? r.stops.substring(0, 48) + "..." : r.stops;
+            var optionLabel = r.routeNo + " (" + shortStops + ")";
+
+            var opt1 = document.createElement("option");
+            opt1.value = r.id;
+            opt1.innerText = optionLabel;
+            studentSelect.appendChild(opt1);
+
+            var opt2 = document.createElement("option");
+            opt2.value = r.id;
+            opt2.innerText = optionLabel;
+            adminSelect.appendChild(opt2);
+
+            if (r.isCustom) {
+                var div = document.createElement("div");
+                div.className = "route-manage-item";
+                div.innerHTML = "<span><strong>" + r.routeNo + ":</strong> " + r.stops + "</span>";
+                var delBtn = document.createElement("button");
+                delBtn.type = "button";
+                delBtn.className = "btn-del";
+                delBtn.innerText = "Remove";
+                delBtn.onclick = function() { window.handleDeleteRoute(r.id, r.routeNo); };
+                div.appendChild(delBtn);
+                customContainer.appendChild(div);
+            }
+        });
+
+        if (prevStudentVal && allRoutes.some(function(r) { return r.id === prevStudentVal; })) studentSelect.value = prevStudentVal;
+        if (prevAdminVal && allRoutes.some(function(r) { return r.id === prevAdminVal; })) adminSelect.value = prevAdminVal;
+        window.updateRoutePreview();
+    };
+
+    window.updateDashboard = function() {
+        var selectedRoute = document.getElementById("adminRouteFilter").value;
+        var routeEntries = liveRecords.filter(function(item) { return item.route === selectedRoute; });
+
+        document.getElementById("morningCount").innerText = routeEntries.filter(function(item) { return item.morning === "Yes"; }).length;
+        document.getElementById("slot1Count").innerText = routeEntries.filter(function(item) { return item.returnSlot === "1:50 PM"; }).length;
+        document.getElementById("slot2Count").innerText = routeEntries.filter(function(item) { return item.returnSlot === "4:10 PM"; }).length;
+
+        var tbody = document.getElementById("allRoutesSummaryBody");
+        tbody.innerHTML = "";
+
+        allRoutes.forEach(function(r) {
+            var entries = liveRecords.filter(function(item) { return item.route === r.id; });
+            var mCount = entries.filter(function(item) { return item.morning === "Yes"; }).length;
+            var s1Count = entries.filter(function(item) { return item.returnSlot === "1:50 PM"; }).length;
+            var s2Count = entries.filter(function(item) { return item.returnSlot === "4:10 PM"; }).length;
+
+            var tr = document.createElement("tr");
+            tr.innerHTML = "<td><strong>" + r.routeNo + "</strong></td>" +
+                           "<td><span class='pill-num'>" + mCount + "</span></td>" +
+                           "<td><span class='pill-num'>" + s1Count + "</span></td>" +
+                           "<td><span class='pill-num'>" + s2Count + "</span></td>";
+            tbody.appendChild(tr);
+        });
+    };
+
+    window.updatePortalSessionUI = function() {
+        if (activeStudentSid) {
+            document.getElementById("authContainer").style.display = "none";
+            document.getElementById("attendanceForm").style.display = "block";
+            document.getElementById("loggedInSidDisplay").innerText = activeStudentSid;
+            document.getElementById("studentId").value = activeStudentSid;
+        } else {
+            document.getElementById("authContainer").style.display = "block";
+            document.getElementById("attendanceForm").style.display = "none";
+        }
+    };
+
+    window.renderRoutes();
+    window.updatePortalSessionUI();
+
+    try {
+        if (typeof firebase !== "undefined") {
+            var firebaseConfig = {
+                apiKey: "AIzaSyBklbPTB16quYoXQ8hWbIJ0gV612CE5XFU",
+                authDomain: "eu-bus-tracker.firebaseapp.com",
+                projectId: "eu-bus-tracker",
+                storageBucket: "eu-bus-tracker.firebasestorage.app",
+                messagingSenderId: "1039748245053",
+                appId: "1:1039748245053:web:a90d42501d398619462c54",
+                measurementId: "G-1N25L6XMNV"
+            };
+            firebase.initializeApp(firebaseConfig);
+            db = firebase.firestore();
+            auth = firebase.auth();
+            provider = new firebase.auth.GoogleAuthProvider();
+
+            db.collection("bus_routes").onSnapshot(function(snapshot) {
+                var customRoutes = [];
+                snapshot.forEach(function(doc) {
+                    var d = doc.data();
+                    customRoutes.push({ id: doc.id, routeNo: d.routeNo, stops: d.stops, isCustom: true });
+                });
+                allRoutes = DEFAULT_ROUTES.concat(customRoutes);
+                window.renderRoutes();
+                window.updateDashboard();
+            });
+
+            db.collection("bus_attendance").onSnapshot(function(snapshot) {
+                liveRecords = [];
+                snapshot.forEach(function(doc) {
+                    var data = doc.data();
+                    if (data.date === todayStr) {
+                        liveRecords.push(data);
+                    }
+                });
+                window.updateDashboard();
+            });
+        }
+    } catch (e) {
+        console.error("Firebase init error:", e);
+    }
+
+    function hashPassword(password) {
+        var msgUint8 = new TextEncoder().encode(password);
+        return crypto.subtle.digest("SHA-256", msgUint8).then(function(hashBuffer) {
+            var hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(function(b) { return b.toString(16).padStart(2, "0"); }).join("");
+        });
+    }
+
+    window.handleGoogleVerify = function() {
+        if (!auth) {
+            alert("⚠️ Please open this page in Google Chrome with an active internet connection.");
+            return;
+        }
+        auth.signInWithPopup(provider).then(function(result) {
+            var user = result.user;
+            return db.collection("student_accounts").where("uid", "==", user.uid).get().then(function(snap) {
+                if (!snap.empty) {
+                    var existing = snap.docs[0].data();
+                    alert("⚠️ This Gmail is already registered with Student ID: " + existing.sid + ". Please use Student Login.");
+                    auth.signOut();
+                    document.getElementById("auth-login-radio").checked = true;
+                    document.getElementById("loginSid").value = existing.sid;
+                    return;
+                }
+                verifiedGoogleUser = user;
+                document.getElementById("googleVerifyStep").style.display = "none";
+                document.getElementById("signupDetailsStep").style.display = "block";
+                document.getElementById("verifiedGoogleEmail").innerText = user.email;
+            });
+        }).catch(function(error) {
+            alert("Google verification failed: " + error.message);
+        });
+    };
+
+    window.handleRegister = function() {
+        if (!verifiedGoogleUser) {
+            alert("Please verify with Google first!");
+            return;
+        }
+        var sid = document.getElementById("regSid").value.trim();
+        var pass = document.getElementById("regPass").value.trim();
+        var btn = document.getElementById("registerBtn");
+
+        if (!/^\d{9}$/.test(sid)) {
+            alert("⚠️ Invalid Student ID! Enter your exact 9-digit Student ID (e.g., 282800006).");
+            return;
+        }
+        if (pass.length < 4) {
+            alert("⚠️ Password must be at least 4 characters long.");
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerText = "Creating Account...";
+
+        var docRef = db.collection("student_accounts").doc(sid);
+        docRef.get().then(function(docSnap) {
+            if (docSnap.exists) {
+                alert("❌ This Student ID is already registered! Please log in instead.");
+                btn.disabled = false;
+                btn.innerText = "Complete Registration";
+                return;
+            }
+            return hashPassword(pass).then(function(passHash) {
+                return docRef.set({
+                    sid: sid,
+                    passwordHash: passHash,
+                    uid: verifiedGoogleUser.uid,
+                    email: verifiedGoogleUser.email,
+                    createdAt: new Date().toISOString()
+                });
+            }).then(function() {
+                localStorage.setItem(SESSION_KEY, sid);
+                activeStudentSid = sid;
+                window.updatePortalSessionUI();
+                alert("🎉 Account created! You will stay signed in on this browser.");
+            });
+        }).catch(function(error) {
+            alert("Registration error: " + error.message);
+        }).finally(function() {
+            btn.disabled = false;
+            btn.innerText = "Complete Registration";
+        });
+    };
+
+    window.handleLogin = function() {
+        if (!db) {
+            alert("⚠️ Please open this page in Google Chrome with an active internet connection.");
+            return;
+        }
+        var sid = document.getElementById("loginSid").value.trim();
+        var pass = document.getElementById("loginPass").value.trim();
+        var btn = document.getElementById("loginBtn");
+
+        if (!/^\d{9}$/.test(sid)) {
+            alert("⚠️ Please enter a valid 9-digit Student ID.");
+            return;
+        }
+        if (!pass) {
+            alert("⚠️ Please enter your password.");
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerText = "Checking...";
+
+        db.collection("student_accounts").doc(sid).get().then(function(docSnap) {
+            if (!docSnap.exists) {
+                alert("❌ No account found with this Student ID. Tap 'Create Account' first.");
+                return;
+            }
+            var accountData = docSnap.data();
+            return hashPassword(pass).then(function(enteredHash) {
+                if (enteredHash === accountData.passwordHash) {
+                    localStorage.setItem(SESSION_KEY, sid);
+                    activeStudentSid = sid;
+                    document.getElementById("loginPass").value = "";
+                    window.updatePortalSessionUI();
+                } else {
+                    alert("❌ Incorrect Password!");
+                }
+            });
+        }).catch(function(error) {
+            alert("Login error: " + error.message);
+        }).finally(function() {
+            btn.disabled = false;
+            btn.innerText = "Login to Portal";
+        });
+    };
+
+    window.handleLogout = function() {
+        if (confirm("Are you sure you want to sign out?")) {
+            localStorage.removeItem(SESSION_KEY);
+            activeStudentSid = null;
+            verifiedGoogleUser = null;
+            if (auth) auth.signOut();
+            window.updatePortalSessionUI();
+        }
+    };
+
+    window.handleAttendance = function() {
+        if (!activeStudentSid) {
+            alert("Please log in first!");
+            return;
+        }
+        var route = document.getElementById("route").value;
+        var morning = document.getElementById("morningTrip").value;
+        var returnSlot = document.getElementById("returnSlot").value;
+        var btn = document.getElementById("submitBtn");
+
+        if (Date.now() - lastSubmitTime < 15000) {
+            alert("⏳ Please wait 15 seconds before updating your response again.");
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerText = "Saving...";
+
+        db.collection("bus_attendance").doc(todayStr + "_" + activeStudentSid).set({
+            id: activeStudentSid,
+            route: route,
+            morning: morning,
+            returnSlot: returnSlot,
+            date: todayStr,
+            updatedAt: new Date().toISOString()
+        }).then(function() {
+            lastSubmitTime = Date.now();
+            var msg = document.getElementById("msg");
+            msg.style.display = "block";
+            setTimeout(function() { msg.style.display = "none"; }, 4000);
+        }).catch(function(error) {
+            alert("Error saving data: " + error.message);
+        }).finally(function() {
+            btn.disabled = false;
+            btn.innerText = "Confirm My Seat";
+        });
+    };
+
+    window.handleAddRoute = function() {
+        var routeNo = document.getElementById("newRouteNo").value.trim();
+        var stops = document.getElementById("newRouteStops").value.trim();
+        var btn = document.getElementById("addRouteBtn");
+
+        if (!routeNo || !stops) {
+            alert("Please enter both Route Number and Stoppage Details!");
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerText = "Adding...";
+
+        var routeId = "custom_" + Date.now();
+        db.collection("bus_routes").doc(routeId).set({ routeNo: routeNo, stops: stops }).then(function() {
+            document.getElementById("newRouteNo").value = "";
+            document.getElementById("newRouteStops").value = "";
+            alert("✅ " + routeNo + " added!");
+        }).catch(function(error) {
+            alert("Error: " + error.message);
+        }).finally(function() {
+            btn.disabled = false;
+            btn.innerText = "+ Add New Route";
+        });
+    };
+
+    window.handleDeleteRoute = function(routeId, name) {
+        if (confirm("Remove custom route \"" + name + "\"?")) {
+            db.collection("bus_routes").doc(routeId).delete();
+        }
+    };
+</script>
+
+</body>
+</html>
